@@ -36,6 +36,8 @@ dependencies:
   cupertino_icons: ^1.0.8
   gradient_borders: ^1.0.4
   hugeicons_pro: ^0.0.3
+  shared_preferences: ^2.5.6
+  flutter_screenutil_plus: ^1.6.0
 
 dev_dependencies:
   flutter_test:
