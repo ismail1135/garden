@@ -38,6 +38,7 @@ dependencies:
   hugeicons_pro: ^0.0.3
   shared_preferences: ^2.5.6
   flutter_screenutil_plus: ^1.6.0
+  appwrite: ^28.3.0
 
 dev_dependencies:
   flutter_test:

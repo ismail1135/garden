@@ -1,7 +1,9 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
+import 'package:garden/account_page.dart';
 import 'package:garden/services/app_settings_storage.dart';
+import 'package:garden/services/auth_service.dart';
 import 'package:garden/ui/bubble_buttons.dart';
 import 'package:garden/ui/colors.dart';
 import 'package:hugeicons_pro/hugeicons.dart';
@@ -37,10 +39,7 @@ class SettingsGroup {
   final String title;
   final List<SettingsItem> items;
 
-  const SettingsGroup({
-    required this.title,
-    required this.items,
-  });
+  const SettingsGroup({required this.title, required this.items});
 }
 
 /// Menü tek yerde tanımlı; hem telefon hem tablet aynı veriyi kullanır.
@@ -141,7 +140,7 @@ class _PhoneSettings extends StatelessWidget {
             ),
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
             children: [
-               SizedBox(height: context.h(160) ),
+              SizedBox(height: context.h(160)),
               const _ProfileCard(),
               const SizedBox(height: 24),
               const _UpgradeBanner(),
@@ -203,17 +202,27 @@ class _PhoneSettings extends StatelessWidget {
                               spacing: 10,
                               children: [
                                 BuildBubbleButton(
-                                targetW:50,
+                                  targetW: 50,
                                   targetH: 50,
-                                  color: MyColors().isDark(context) ? CupertinoColors.tertiaryLabel : Colors.white60,
-                                  callback: () {Navigator.pop(context);},
-                                  icon: Icon(HugeIconsStroke.arrowLeft01,size: 32,color: MyColors().isDark(context) ? Colors.white : Colors.black,),
+                                  color: MyColors().isDark(context)
+                                      ? CupertinoColors.tertiaryLabel
+                                      : Colors.white60,
+                                  callback: () {
+                                    Navigator.pop(context);
+                                  },
+                                  icon: Icon(
+                                    HugeIconsStroke.arrowLeft01,
+                                    size: 32,
+                                    color: MyColors().isDark(context)
+                                        ? Colors.white
+                                        : Colors.black,
+                                  ),
                                 ),
                                 Expanded(
                                   child: AnimatedSwitcher(
                                     duration: const Duration(milliseconds: 500),
                                     child: Text(
-                                      "Profil",
+                                      "Ayarlar",
                                       textAlign: TextAlign.center,
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis,
@@ -227,7 +236,7 @@ class _PhoneSettings extends StatelessWidget {
                                     ),
                                   ),
                                 ),
-                                SizedBox(width: 50,)
+                                SizedBox(width: 50),
                               ],
                             ),
                           ),
@@ -400,43 +409,77 @@ class _ProfileCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: MyColors().isDark(context) ? MyColors().darkCard : Colors.white,
-        borderRadius: BorderRadius.circular(28),
-      ),
-      child: Row(
-        children: [
-          Hero(
-            tag: "pfp_image",
-            child: CircleAvatar(
-              radius: compact ? 25 : 35,
-              backgroundImage: const NetworkImage(kAvatarUrl),
+    return GestureDetector(
+      onTap: () {
+        Navigator.push(
+          context,
+          MaterialPageRoute(builder: (context) => AccountPage()),
+        );
+      },
+      child: ListenableBuilder(
+        listenable: AuthService.instance,
+        builder: (context, _) {
+          final auth = AuthService.instance;
+
+          return Container(
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              color: MyColors().isDark(context)
+                  ? MyColors().darkCard
+                  : Colors.white,
+              borderRadius: BorderRadius.circular(28),
             ),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+            child: Row(
               children: [
-                Text(
-                  "Keira",
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(fontWeight: FontWeight.w600,color:MyColors().isDark(context) ? Colors.white : Colors.black ),
+                Hero(
+                  tag: "pfp_image",
+                  child: CircleAvatar(
+                    radius: compact ? 25 : 35,
+                    backgroundImage: auth.avatarUrl.isNotEmpty
+                        ? NetworkImage(auth.avatarUrl)
+                        : null,
+                    child: auth.avatarUrl.isEmpty
+                        ? const Icon(Icons.person, size: 40)
+                        : null,
+                  ),
                 ),
-                Text(
-                  "Johndeo@gmail.com",
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(fontSize: 12, color: CupertinoColors.systemGrey4),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        auth.displayName,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontWeight: FontWeight.w600,
+                          color: MyColors().isDark(context)
+                              ? Colors.white
+                              : Colors.black,
+                        ),
+                      ),
+                      Text(
+                        auth.email,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: CupertinoColors.systemGrey4,
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
+                if (!compact)
+                  const Icon(
+                    Icons.chevron_right_rounded,
+                    color: CupertinoColors.systemGrey4,
+                  ),
               ],
             ),
-          ),
-          if (!compact) const Icon(Icons.chevron_right_rounded, color: CupertinoColors.systemGrey4,),
-        ],
+          );
+        }
       ),
     );
   }
@@ -497,20 +540,20 @@ class _MenuGroupCard extends StatelessWidget {
   final SettingsGroup group;
   final ValueChanged<SettingsItem> onTap;
 
-  const _MenuGroupCard({
-    required this.group,
-    required this.onTap,
-  });
+  const _MenuGroupCard({required this.group, required this.onTap});
 
   @override
   Widget build(BuildContext context) {
     return Column(
       children: [
-
         ClipRRect(
           borderRadius: BorderRadius.circular(context.r(32)),
           child: Container(
-            decoration: BoxDecoration(color: MyColors().isDark(context) ? MyColors().darkCard : Colors.white),
+            decoration: BoxDecoration(
+              color: MyColors().isDark(context)
+                  ? MyColors().darkCard
+                  : Colors.white,
+            ),
             padding: EdgeInsets.symmetric(vertical: 8),
             child: Column(
               children: [
@@ -527,19 +570,30 @@ class _MenuGroupCard extends StatelessWidget {
                         children: [
                           Container(
                             height: 45,
-                              width: 45,
-                              decoration: BoxDecoration(
-                                color: MyColors().isDark(context)
-                                    ? CupertinoColors.secondarySystemFill
-                                    : CupertinoColors.systemGrey6,
-                                borderRadius: BorderRadius.circular(14),
-                              ),
-                              child: Icon(group.items[i].icon, color: MyColors().isDark(context) ? Colors.white : Colors.black,)),
+                            width: 45,
+                            decoration: BoxDecoration(
+                              color: MyColors().isDark(context)
+                                  ? CupertinoColors.secondarySystemFill
+                                  : CupertinoColors.systemGrey6,
+                              borderRadius: BorderRadius.circular(14),
+                            ),
+                            child: Icon(
+                              group.items[i].icon,
+                              color: MyColors().isDark(context)
+                                  ? Colors.white
+                                  : Colors.black,
+                            ),
+                          ),
                           const SizedBox(width: 16),
                           Expanded(
                             child: Text(
                               group.items[i].title,
-                              style: TextStyle(fontSize: 14,color: MyColors().isDark(context) ? Colors.white : Colors.black,),
+                              style: TextStyle(
+                                fontSize: 14,
+                                color: MyColors().isDark(context)
+                                    ? Colors.white
+                                    : Colors.black,
+                              ),
                             ),
                           ),
                           if (group.items[i].trailingText != null)

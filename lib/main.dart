@@ -1,8 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:garden/auth/onboard.dart';
 import 'package:garden/home.dart';
+import 'package:garden/services/auth_gate.dart';
+import 'package:garden/services/auth_service.dart';
+import 'package:garden/ui/colors.dart';
 
-void main() {
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
   SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
@@ -16,6 +20,12 @@ void main() {
       statusBarIconBrightness: Brightness.light,
     ),
   );
+
+  await AuthService.instance.init().timeout(
+    const Duration(seconds: 6),
+    onTimeout: () {},
+  );
+
   runApp(const MyApp());
 }
 
@@ -28,6 +38,30 @@ class MyApp extends StatelessWidget {
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
         useMaterial3: true,
+        brightness: MyColors().isDark(context)
+            ? Brightness.dark
+            : Brightness.light,
+
+        scaffoldBackgroundColor: MyColors().isDark(context)
+            ? MyColors().darkbg
+            : MyColors().bg,
+
+        canvasColor: MyColors().isDark(context)
+            ? MyColors().darkbg
+            : MyColors().bg,
+
+        textTheme: ThemeData(
+          brightness: MyColors().isDark(context)
+              ? Brightness.dark
+              : Brightness.light,
+        ).textTheme.apply(
+          bodyColor: MyColors().isDark(context)
+              ? Colors.white
+              : Colors.black,
+          displayColor: MyColors().isDark(context)
+              ? Colors.white
+              : Colors.black,
+        ),
       ),
 
       builder: (context, child) {
@@ -47,38 +81,8 @@ class MyApp extends StatelessWidget {
         );
       },
 
-      home: const HomePage(),
+      home: AuthGate(),
     );
   }
 }
 
-class Starter extends StatefulWidget {
-  const Starter({super.key});
-
-  @override
-  State<Starter> createState() => _StarterState();
-}
-
-class _StarterState extends State<Starter> {
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      body: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Center(
-            child: ElevatedButton(
-              onPressed: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(builder: (context) => HomePage()),
-                );
-              },
-              child: Text("next"),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
